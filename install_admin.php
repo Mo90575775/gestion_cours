@@ -9,10 +9,10 @@ $check = $conn->prepare("SELECT * FROM utilisateurs WHERE email = ?");
 $check->execute([$email]);
 
 if ($check->fetch()) {
-    echo "✅ L'utilisateur existe déjà.";
+    echo "L'utilisateur existe déjà.";
 } else {
     $stmt = $conn->prepare("INSERT INTO utilisateurs (email, mot_de_passe, role) VALUES (?, ?, ?)");
     $stmt->execute([$email, $motdepasse, $role]);
-    echo "✅ Administrateur ajouté avec succès.";
+    echo "Administrateur ajouté avec succès.";
 }
 ?>

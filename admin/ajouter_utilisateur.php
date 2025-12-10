@@ -23,8 +23,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $erreur = "Erreur lors de l'ajout : " . $e->getMessage();
     }
 }
-
-
 ?>
 
 <!DOCTYPE html>
@@ -68,10 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <label>Email</label>
             <input type="email" name="email" class="form-control" required>
         </div>
-        <div class="mb-3">
-            <label>Téléphone</label>
-            <input type="text" name="telephone" class="form-control">
-        </div>
+    
         <div class="mb-3">
             <label>Mot de passe</label>
             <input type="password" name="mot_de_passe" class="form-control" required>

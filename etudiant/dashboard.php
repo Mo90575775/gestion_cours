@@ -7,28 +7,43 @@ if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'etudiant') {
     exit;
 }
 
-require_once '../config/database.php'; // inclure la connexion $pdo
+require_once '../config/database.php';
 
 $etudiant_id = $_SESSION['user']['id'];
 
-// Récupérer les cours avec nom de la matière et nom/prénom enseignant
-$sqlCours = "SELECT m.nom_matiere, u.nom AS nom_ens, u.prenom AS prenom_ens
-             FROM matieres m
-             JOIN utilisateurs u ON m.id = u.id";
+/* ------------------------------
+   RÉCUPÉRER LES MATIÈRES DE L’ÉTUDIANT
+   ------------------------------ */
+
+$sqlCours = "
+    SELECT 
+        m.nom_matiere, 
+        u.nom AS nom_ens, 
+        u.prenom AS prenom_ens
+    FROM matieres m
+    JOIN utilisateurs u ON m.id_enseignant = u.id
+";
 $stmtCours = $pdo->prepare($sqlCours);
 $stmtCours->execute();
 $cours = $stmtCours->fetchAll(PDO::FETCH_ASSOC);
 
-// Récupérer les notes de l’étudiant
-$sqlNotes = "SELECT n.note, m.nom_matiere AS matiere
-             FROM notes n
-             JOIN matieres m ON n.id = m.id
-             WHERE n.id = ?";
-$stmtNotes = $pdo->prepare($sqlNotes);
-$stmtNotes->execute([$id]);
-$notes = $stmtNotes->fetchAll(PDO::FETCH_ASSOC);
-?>
+/* ------------------------------
+   RÉCUPÉRER LES NOTES DE L’ÉTUDIANT
+   ------------------------------ */
 
+$sqlNotes = "
+    SELECT 
+        n.note,
+        m.nom_matiere AS matiere
+    FROM notes n
+    JOIN matieres m ON n.id_matiere = m.id
+    WHERE n.id_etudiant = ?
+";
+$stmtNotes = $pdo->prepare($sqlNotes);
+$stmtNotes->execute([$etudiant_id]);
+$notes = $stmtNotes->fetchAll(PDO::FETCH_ASSOC);
+
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -36,13 +51,15 @@ $notes = $stmtNotes->fetchAll(PDO::FETCH_ASSOC);
     <title>Tableau de bord Étudiant</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
+
 <body>
 <div class="container mt-4">
     <h3>Bienvenue, <?= htmlspecialchars($_SESSION['user']['prenom']) ?> 👋</h3>
 
     <hr>
 
-    <h4>📚 Mes cours</h4>
+    <!-- Liste des cours -->
+    <h4>📚 Mes matières</h4>
     <table class="table table-striped">
         <thead>
             <tr>
@@ -53,13 +70,14 @@ $notes = $stmtNotes->fetchAll(PDO::FETCH_ASSOC);
         <tbody>
             <?php foreach ($cours as $c): ?>
                 <tr>
-                    <td><?= htmlspecialchars($c['nom']) ?></td>
+                    <td><?= htmlspecialchars($c['nom_matiere']) ?></td>
                     <td><?= htmlspecialchars($c['nom_ens'] . ' ' . $c['prenom_ens']) ?></td>
                 </tr>
             <?php endforeach; ?>
         </tbody>
     </table>
 
+    <!-- Notes de l'étudiant -->
     <h4>📊 Mes notes</h4>
     <table class="table table-bordered">
         <thead>

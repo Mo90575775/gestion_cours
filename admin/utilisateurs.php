@@ -30,7 +30,6 @@ $utilisateurs = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <th>Nom</th>
                 <th>Prénom</th>
                 <th>Email</th>
-                <th>Téléphone</th>
                 <th>Rôle</th>
                 <th>Actions</th>
             </tr>
@@ -42,7 +41,6 @@ $utilisateurs = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <td><?= htmlspecialchars($user['nom']) ?></td>
                     <td><?= htmlspecialchars($user['prenom']) ?></td>
                     <td><?= htmlspecialchars($user['email']) ?></td>
-                    <td><?= htmlspecialchars($user['telephone']) ?></td>
                     <td><?= ucfirst($user['role']) ?></td>
                     <td>
                         <a href="modifier_utilisateur.php?id=<?= $user['id'] ?>" class="btn btn-warning btn-sm">Modifier</a>
